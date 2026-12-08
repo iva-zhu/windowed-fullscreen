@@ -1,7 +1,7 @@
 # Video Windowed Fullscreen (macOS)
 
-A userscript for Chromium browsers on macOS: videos go full screen **in the Space you are
-already in** — no native macOS fullscreen, no new Space, no animation.
+A userscript for Chromium browsers on macOS: on YouTube, videos go full screen **in the
+Space you are already in** — no native macOS fullscreen, no new Space, no animation.
 
 ![YouTube with the script](screenshot.jpg)
 
@@ -35,15 +35,19 @@ it reach AppKit:
 
 `document.fullscreenElement` stays `null` and no Space is created.
 
-Which requests are hijacked:
+Scope: **YouTube only** (`youtube.com`, `www.youtube.com`, `m.youtube.com`). The trick depends
+on the page's own stacking and layout — YouTube's player cooperates, most other sites don't,
+and pinning their elements over the window breaks them. Everything else keeps the real macOS
+fullscreen.
+
+Which requests are hijacked on YouTube:
 
 | Request | Result |
 | --- | --- |
 | anything containing a `<video>`, or the `<video>` itself | windowed fullscreen |
-| `<html>`/`<body>` with a video somewhere on the page (YouTube) | windowed, pinned to the player |
-| canvas games, editors, maps — no video inside | real macOS fullscreen, untouched |
-| any request with **Shift** held | real macOS fullscreen |
-| a player inside a cross-origin iframe (Vimeo/YouTube embeds) | real macOS fullscreen — the frame cannot resize its parent |
+| `<html>`/`<body>` (YouTube asks with these) | windowed, pinned to the player |
+| anything with **Shift** held | real macOS fullscreen |
+| any site other than YouTube | real macOS fullscreen, untouched |
 
 On YouTube the masthead and the "below the player" column (title, channel, buttons) are
 hidden while expanded, because they live in higher stacking contexts and would paint over the
@@ -67,10 +71,10 @@ ardia scripts install windowed-fullscreen/windowed-fullscreen.user.js
 ## Use
 
 - YouTube: double-click the video or the `⛶` button; `Esc` or another double-click collapses.
-- Any other player: its own fullscreen button / `f` key / double-click, whatever it uses —
-  it all ends in the Fullscreen API.
-- Need the real macOS fullscreen (a game, a second display)? Hold **Shift** and hit the same
-  button, or disable the script for that site.
+- Any other player on any other site: its own fullscreen button / `f` key / double-click —
+  that is native macOS fullscreen, the script does not touch it.
+- Need the real macOS fullscreen on YouTube (a second display)? Hold **Shift** and hit the
+  same button, or disable the script for that site.
 
 ## Notes
 
@@ -83,8 +87,8 @@ ardia scripts install windowed-fullscreen/windowed-fullscreen.user.js
 - Black bars are normal: a 16:9 video in a non-16:9 window is letterboxed exactly as it
   would be in native fullscreen.
 - A few players only relayout on `fullscreenchange` instead of on `resize`; those may keep
-  their pre-fullscreen video size inside the expanded box. YouTube, Vimeo-less HTML5 video
-  and the browser's native `<video>` controls are fine.
+  their pre-fullscreen video size inside the expanded box. YouTube's player is fine — others
+  are out of scope anyway.
 - Single-letter keys (`f`, etc.) belong to Vimium-like extensions when they are installed.
 
 ## Known-good
@@ -94,8 +98,7 @@ ardia scripts install windowed-fullscreen/windowed-fullscreen.user.js
 | Ardia | 0.2.45 (Chromium 1xx) | macOS 26 |
 | Tampermonkey | 5.x | — |
 
-Tested players: YouTube watch page, plain `<video>` pages, the browser's native video
-controls.
+Tested player: the YouTube watch page (also embeds-free YouTube Shorts and `m.youtube.com`).
 
 ## License
 

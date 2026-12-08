@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name        Video Windowed Fullscreen (macOS)
 // @namespace   https://github.com/iva-zhu/windowed-fullscreen
-// @version     2.0.1
-// @description macOS: videos go full screen in the current Space — no native fullscreen, no new Space, no animation
+// @version     2.1.0
+// @description macOS + YouTube: fullscreen video stays in the current Space — no native fullscreen, no new Space, no animation
 // @author      Ivan Zhukovin
 // @license     MIT
-// @match       *://*/*
+// @match       *://*.youtube.com/*
 // @run-at      document-start
 // @inject-into page
 // @grant       none
@@ -24,10 +24,19 @@
 // Only requests that involve a <video> are hijacked; canvas games, editors and anything
 // else get the real macOS fullscreen. Hold Shift while clicking fullscreen to get the real
 // one too.
+//
+// Scope: YouTube only (see @match). On every other site the page's own `position: fixed` /
+// stacking / player logic is unknown, and pinning an arbitrary element over the window
+// breaks it more often than it helps — those sites keep native macOS fullscreen.
 
 const TARGET = 'wfs-target';
 const ROOT = 'wfs-root';
 const STYLE_ID = 'wfs-style';
+
+// Guard on top of @match: a manager that injects on every site (or a manual install) still
+// gets native fullscreen outside YouTube.
+const ALLOWED = /(^|\.)youtube\.com$/;
+const onYouTube = () => ALLOWED.test(location.hostname);
 
 const CSS = `
 html.${ROOT} { overflow: hidden !important; }
@@ -114,6 +123,7 @@ function hijack(el) {
     collapse();
     return true;
   }
+  if (!onYouTube()) return false;
   // Inside a cross-origin frame (embedded Vimeo, YouTube embeds) we cannot resize the
   // parent's frame element, so those players keep the real macOS fullscreen.
   if (window.top !== window.self) return false;
